@@ -1,0 +1,9 @@
+goos: darwin
+goarch: amd64
+pkg: combinations
+cpu: AMD Ryzen 5 7500F 6-Core Processor             
+BenchmarkCombine/n4_k2-12         	 4926318	       231.2 ns/op	     520 B/op	      15 allocs/op
+BenchmarkCombine/n10_k5-12        	  112777	     11084 ns/op	   45344 B/op	     568 allocs/op
+BenchmarkCombine/n20_k10-12       	     103	  11098397 ns/op	52890589 B/op	  280453 allocs/op
+PASS
+ok  	combinations	3.540s

@@ -1,0 +1,71 @@
+x-common: &common
+  JWT_SECRET: change-me-in-prod
+  INTERNAL_KEY: change-me-too
+  REDIS_ADDR: redis:6379
+  LOG_FORMAT: json
+  USER_SERVICE_URL: http://user-service:8081
+  POST_SERVICE_URL: http://post-service:8082
+  NOTIFICATION_SERVICE_URL: http://notification-service:8083
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: users
+    volumes:
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 10
+
+  redis:
+    image: redis:7
+
+  user-service:
+    build: { context: ., args: { SERVICE: user-service } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/users?sslmode=disable
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
+    restart: on-failure
+
+  post-service:
+    build: { context: ., args: { SERVICE: post-service } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/posts?sslmode=disable
+      DATA_DIR: /data
+    volumes:
+      - images:/data
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_started } }
+    restart: on-failure
+
+  notification-service:
+    build: { context: ., args: { SERVICE: notification-service } }
+    environment:
+      <<: *common
+      DATABASE_URL: postgres://postgres:postgres@postgres:5432/notifications?sslmode=disable
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: on-failure
+
+  gateway:
+    build: { context: ., args: { SERVICE: gateway } }
+    environment: *common
+    ports:
+      - "8080:8080"
+    depends_on: [user-service, post-service, notification-service]
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+volumes:
+  pgdata:
+  images:

@@ -1,0 +1,3 @@
+2026-11-26T19:25:29+07:00 | created account with 1000.00
+2026-11-26T19:25:40+07:00 | added deposit 500.00
+2026-11-26T19:27:26+07:00 | received 500.00 from Rudolph

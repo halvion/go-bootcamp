@@ -1,0 +1,8 @@
+mode: set
+combinations/combinations.go:4.2,5.21 2 1
+combinations/combinations.go:6.3,7.1 1 1
+combinations/combinations.go:9.2,10.15 2 1
+combinations/combinations.go:14.2,14.12 1 1
+combinations/combinations.go:15.3,19.1 4 1
+combinations/combinations.go:21.2,21.34 1 1
+combinations/combinations.go:22.3,23.1 1 1
